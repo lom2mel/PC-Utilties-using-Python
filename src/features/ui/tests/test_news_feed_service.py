@@ -11,9 +11,11 @@ import requests
 
 import features.ui.news_feed_service as news_feed_service_module
 from features.ui.news_feed_service import NewsFeedService
+from features.ui.security_utils import validate_url
 
 USER_AGENT = "PC-Utilities-Manager/2.0"
 HTTP_CLIENT_ERROR = 400
+EXPECTED_SOURCE_COUNT = 5  # 4 original trusted sources + BleepingComputer
 
 
 class FakeResponse:
@@ -195,3 +197,27 @@ class TestNewsFeedServiceFetching:
 
         assert len(fake_get.calls) == 1
         assert len(articles) == 1
+
+
+class TestNewsSourceConfig:
+    """Integrity tests for the curated source lists."""
+
+    def test_five_trusted_news_sources_are_configured(self):
+        """The trusted sources grid and headline feeds each carry 5 sources."""
+        assert len(NewsFeedService.STATIC_SOURCES) == EXPECTED_SOURCE_COUNT
+        assert len(NewsFeedService.RSS_FEEDS) == EXPECTED_SOURCE_COUNT
+
+    def test_bleepingcomputer_is_a_configured_source(self):
+        """BleepingComputer appears both as a card and as a headline feed."""
+        assert "BleepingComputer" in NewsFeedService.RSS_FEEDS
+
+        static_titles = {source["title"] for source in NewsFeedService.STATIC_SOURCES}
+        assert "BleepingComputer" in static_titles
+
+    def test_all_source_urls_pass_security_validation(self):
+        """Every feed and static-source URL must clear validate_url."""
+        for source, feed_url in NewsFeedService.RSS_FEEDS.items():
+            assert validate_url(feed_url), f"Unsafe RSS feed URL for {source}"
+
+        for source in NewsFeedService.STATIC_SOURCES:
+            assert validate_url(source["url"]), f"Unsafe static URL for {source['title']}"

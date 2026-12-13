@@ -57,6 +57,7 @@ class NewsFeedService:
         "Krebs on Security": "https://krebsonsecurity.com/feed/",
         "Security Week": "https://www.securityweek.com/feed",
         "Dark Reading": "https://www.darkreading.com/rss.xml",
+        "BleepingComputer": "https://www.bleepingcomputer.com/feed/",
     }
 
     # Security and performance constants
@@ -96,6 +97,12 @@ class NewsFeedService:
             "url": "https://nvd.nist.gov/",
             "description": "National Vulnerability Database",
             "icon": "🗄️",
+        },
+        {
+            "title": "BleepingComputer",
+            "url": "https://www.bleepingcomputer.com/",
+            "description": "Security news with malware and ransomware coverage",
+            "icon": "🛡️",
         },
     ]
 
